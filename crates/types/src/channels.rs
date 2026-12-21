@@ -479,16 +479,35 @@ pub fn is_valid_channel_name(name: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
 }
 
+/// Public RPC of edgenet, the short-lived experimental cluster
+/// (https://edgenet.solana.com). The Solana CLI has no moniker for it, so it
+/// is always passed as a URL.
+pub const EDGENET_URL: &str = "https://edgenet.solana.com";
+
 /// The `--url` value the Solana CLI understands for a manifest cluster name.
-/// Manifests may say `mainnet`, `devnet`, `testnet` or `localnet` (or the
-/// one-letter forms); anything else is passed through as an RPC URL.
+/// Manifests may say `mainnet`, `devnet`, `testnet`, `localnet` or `edgenet`
+/// (or the one-letter forms); anything else is passed through as an RPC URL.
 pub fn solana_url(cluster: &str) -> &str {
     match cluster {
         "mainnet" | "mainnet-beta" | "m" => "mainnet-beta",
         "devnet" | "d" => "devnet",
         "testnet" | "t" => "testnet",
         "localnet" | "localhost" | "l" => "localhost",
+        "edgenet" | "e" => EDGENET_URL,
         other => other,
+    }
+}
+
+/// The canonical name of a known cluster, as used in `SOLEX_RPC_<NAME>`;
+/// `None` for an RPC URL or an unknown name.
+pub fn cluster_name(cluster: &str) -> Option<&'static str> {
+    match cluster {
+        "mainnet" | "mainnet-beta" | "m" => Some("mainnet"),
+        "devnet" | "d" => Some("devnet"),
+        "testnet" | "t" => Some("testnet"),
+        "localnet" | "localhost" | "l" => Some("localnet"),
+        "edgenet" | "e" => Some("edgenet"),
+        _ => None,
     }
 }
 
@@ -502,6 +521,17 @@ mod tests {
         assert_eq!(solana_url("mainnet-beta"), "mainnet-beta");
         assert_eq!(solana_url("localnet"), "localhost");
         assert_eq!(solana_url("https://rpc.example"), "https://rpc.example");
+        assert_eq!(solana_url("edgenet"), EDGENET_URL);
+        assert_eq!(solana_url("e"), EDGENET_URL);
+    }
+
+    #[test]
+    fn known_clusters_have_one_canonical_name() {
+        assert_eq!(cluster_name("mainnet-beta"), Some("mainnet"));
+        assert_eq!(cluster_name("localhost"), Some("localnet"));
+        assert_eq!(cluster_name("edgenet"), Some("edgenet"));
+        assert_eq!(cluster_name("https://rpc.example"), None);
+        assert_eq!(cluster_name("edgnet"), None);
     }
 
     fn sample() -> Channels {

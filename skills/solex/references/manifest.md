@@ -46,8 +46,9 @@ channel's features; code gates on them with `#[cfg(feature = "hooks")]`.
 
 Fields per channel: `program_id` (required to build; a channel without one is
 tag-only and exists for others to `include`), `cluster` (`mainnet`, `devnet`,
-`testnet`, `localnet` or an RPC URL, or a list; `mainnet-beta` is accepted
-too), `keypair` (first deploy only), `upgrade_authority` (a keypair file, the
+`testnet`, `localnet`, `edgenet` or an RPC URL, or a list; `mainnet-beta` is
+accepted too; `edgenet` is https://edgenet.solana.com, overridable with
+`SOLEX_RPC_EDGENET` like every named cluster), `keypair` (first deploy only), `upgrade_authority` (a keypair file, the
 address of an authority whose key is not on this machine, or
 `squads:<multisig account>` for a Squads multisig), `includes`,
 `vars`, `description`.
