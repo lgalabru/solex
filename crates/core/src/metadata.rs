@@ -83,28 +83,22 @@ pub fn redact_url(url: &str) -> String {
 /// (e.g. `SOLEX_RPC_DEVNET`) when set, else the public endpoint; anything
 /// that is not a moniker is taken as an RPC URL.
 pub fn rpc_url(cluster: &str) -> String {
-    let moniker = solex_types::solana_url(cluster);
-    let var = format!(
-        "SOLEX_RPC_{}",
-        match moniker {
-            "mainnet-beta" => "MAINNET".to_string(),
-            "localhost" => "LOCALNET".to_string(),
-            other => other.to_ascii_uppercase().replace('-', "_"),
-        }
-    );
-    if !moniker.contains("://") {
-        if let Ok(url) = std::env::var(&var) {
-            if !url.trim().is_empty() {
-                return url.trim().to_string();
-            }
+    let Some(name) = solex_types::cluster_name(cluster) else {
+        return cluster.to_string();
+    };
+    let var = format!("SOLEX_RPC_{}", name.to_ascii_uppercase());
+    if let Ok(url) = std::env::var(&var) {
+        if !url.trim().is_empty() {
+            return url.trim().to_string();
         }
     }
-    match moniker {
-        "mainnet-beta" => "https://api.mainnet-beta.solana.com".into(),
+    match name {
+        "mainnet" => "https://api.mainnet-beta.solana.com".into(),
         "devnet" => "https://api.devnet.solana.com".into(),
         "testnet" => "https://api.testnet.solana.com".into(),
-        "localhost" => "http://127.0.0.1:8899".into(),
-        other => other.into(),
+        "localnet" => "http://127.0.0.1:8899".into(),
+        "edgenet" => solex_types::EDGENET_URL.into(),
+        other => unreachable!("cluster_name returned unknown name {other}"),
     }
 }
 

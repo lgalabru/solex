@@ -13,6 +13,11 @@ pub fn link(text: &str, url: &str) -> String {
 /// Solana Explorer URL for an address on a cluster moniker or RPC URL.
 pub fn explorer_address_url(address: &str, cluster: Option<&str>) -> String {
     let base = format!("https://explorer.solana.com/address/{}", sanitize(address));
+    // Explorer has no preset for edgenet; it is shown as a custom RPC URL.
+    let cluster = cluster.map(|c| match c {
+        "edgenet" | "e" => solex_core::types::EDGENET_URL,
+        other => other,
+    });
     match cluster {
         None | Some("mainnet-beta") | Some("m") | Some("mainnet") => base,
         Some("devnet") | Some("d") => format!("{base}?cluster=devnet"),
@@ -68,6 +73,10 @@ mod tests {
         assert_eq!(
             explorer_address_url("abc", Some("mainnet-beta")),
             "https://explorer.solana.com/address/abc"
+        );
+        assert_eq!(
+            explorer_address_url("abc", Some("edgenet")),
+            "https://explorer.solana.com/address/abc?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com"
         );
         assert!(
             explorer_address_url("abc", Some("http://x:1"))
